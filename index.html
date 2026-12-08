@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Шабат — закупки и склад для строительной компании</title>
+    <meta name="description" content="Шабат ведёт заявку на закупку от прораба до склада: согласование ПТО, счета поставщиков, оплата, доставка и приёмка материалов.">
+    <meta property="og:title" content="Шабат — закупки и склад для стройки">
+    <meta property="og:description" content="Заявка, счета, оплата, доставка и склад в одной системе для строительной компании.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #10151c;
+            --ink-2: #171e28;
+            --panel: #1c2533;
+            --line: rgba(244, 241, 234, 0.12);
+            --text: #f4f1ea;
+            --muted: #a7b0bd;
+            --blue: #4f8ef7;
+            --blue-deep: #1d4ed8;
+            --brass: #c9842a;
+            --paper: #f3eee4;
+            --paper-2: #e7e0d2;
+            --paper-ink: #1c1915;
+            --paper-muted: #5c564c;
+            --green: #047857;
+            --yellow: #ca8a04;
+            --cyan: #0e7490;
+            --violet: #7c3aed;
+            --amber: #a16207;
+            --red: #b91c1c;
+            --shadow: 0 24px 60px rgba(8, 12, 18, 0.28);
+            --radius: 18px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: Manrope, "Segoe UI", sans-serif;
+            background: var(--ink);
+            color: var(--text);
+            line-height: 1.55;
+            font-size: 17px;
+        }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; }
+        button, input, select, textarea { font: inherit; }
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        .wrap {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+        .kicker {
+            font-family: "IBM Plex Mono", ui-monospace, monospace;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--brass);
+        }
+        h1, h2, h3 { font-family: Unbounded, Manrope, sans-serif; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
+        h1 { font-size: clamp(40px, 5.4vw, 68px); margin: 14px 0 18px; }
+        h2 { font-size: clamp(30px, 3.6vw, 44px); margin: 0 0 14px; }
+        h3 { font-size: 22px; margin: 0 0 8px; }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(16px);
+            background: rgba(16, 21, 28, 0.82);
+            border-bottom: 1px solid var(--line);
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 72px;
+            gap: 20px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-family: Unbounded, sans-serif;
+            font-size: 18px;
+        }
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--blue);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+        }
+        .nav a { text-decoration: none; color: var(--muted); font-size: 15px; }
+        .nav a:hover { color: var(--text); }
+        .nav-toggle {
+            display: none;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-primary { background: var(--blue); color: white; }
+        .btn-primary:hover { background: #3d7eef; }
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--line);
+        }
+        .btn-ghost:hover { border-color: rgba(244, 241, 234, 0.32); }
+        .btn-ink { background: var(--ink); color: var(--text); }
+        .btn-ink:hover { background: #1b2430; }
+
+        .hero {
+            padding: 72px 0 36px;
+            background:
+                radial-gradient(900px 420px at 85% -10%, rgba(79, 142, 247, 0.18), transparent 60%),
+                linear-gradient(180deg, #121820 0%, var(--ink) 100%);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 56px;
+            align-items: center;
+        }
+        .lead { color: var(--muted); font-size: 18px; max-width: 38rem; margin: 0 0 28px; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+        .hero-note {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 15px;
+        }
+        .hero-note strong { display: block; color: var(--text); font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+
+        .sheet {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .sheet-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .dots { display: flex; gap: 6px; }
+        .dots span { width: 8px; height: 8px; border-radius: 50%; background: #3a4658; }
+        .dots span:first-child { background: #d7a35a; }
+        .sheet-body { padding: 18px; }
+        .po-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .po-head h3 { font-size: 18px; }
+        .po-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+        .status {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(79, 142, 247, 0.16);
+            color: #b9d2ff;
+            white-space: nowrap;
+        }
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .pipeline div {
+            background: #121922;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .pipeline strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+        .pipeline .now { outline: 1px solid rgba(79, 142, 247, 0.7); background: rgba(79, 142, 247, 0.1); }
+        table.lines { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+        table.lines th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 0 8px 8px 0; }
+        table.lines td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+        table.lines th:nth-child(1), table.lines td:nth-child(1) { width: 46%; }
+        table.lines th:nth-child(2), table.lines td:nth-child(2) { width: 24%; }
+        table.lines th:nth-child(3), table.lines td:nth-child(3) { width: 30%; }
+        table.lines td:last-child, table.lines th:last-child { text-align: right; padding-right: 0; }
+        .best { color: #8ee0c0; font-weight: 700; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin: 22px auto 36px;
+        }
+        .metric {
+            background: #141b25;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px 18px 16px;
+        }
+        .metric span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+        .metric b { font-family: Unbounded, sans-serif; font-weight: 500; font-size: 20px; letter-spacing: -0.03em; }
+
+        .paper {
+            background: var(--paper);
+            color: var(--paper-ink);
+            padding: 88px 0;
+        }
+        .paper .kicker { color: var(--amber); }
+        .section-head { max-width: 640px; margin-bottom: 36px; }
+        .section-head p { margin: 0; color: var(--paper-muted); }
+        .dark-section { padding: 88px 0; }
+        .dark-section .section-head p { color: var(--muted); margin: 0; }
+
+        .steps { display: grid; gap: 0; }
+        .step {
+            display: grid;
+            grid-template-columns: 84px 1fr;
+            gap: 18px;
+            padding: 22px 0;
+            border-top: 1px solid rgba(28, 25, 21, 0.12);
+        }
+        .step-no {
+            font-family: "IBM Plex Mono", monospace;
+            color: var(--brass);
+            font-size: 14px;
+            padding-top: 6px;
+        }
+        .step p { margin: 0; color: var(--paper-muted); }
+
+        .mosaic {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 16px;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+        .card p { color: var(--muted); margin: 0; }
+        .card.span { min-height: 100%; }
+        .card-list { display: grid; gap: 16px; }
+        .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+        .tag {
+            display: inline-block;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #b9d2ff;
+            margin-bottom: 10px;
+        }
+
+        .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .role {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 18px 16px;
+            border-top: 4px solid var(--blue-deep);
+            box-shadow: 0 10px 30px rgba(28, 25, 21, 0.05);
+        }
+        .role p { margin: 8px 0 0; color: var(--paper-muted); font-size: 15px; }
+        .role.admin { border-top-color: var(--blue-deep); }
+        .role.foreman { border-top-color: var(--yellow); }
+        .role.buyer { border-top-color: var(--green); }
+        .role.engineer { border-top-color: var(--violet); }
+        .role.accountant { border-top-color: var(--amber); }
+        .role.receiver { border-top-color: var(--cyan); }
+
+        .split {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 28px;
+            align-items: center;
+        }
+        .wh-list { display: grid; gap: 10px; margin-top: 18px; }
+        .wh-list div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #121922;
+            border: 1px solid var(--line);
+            font-size: 15px;
+        }
+        .wh-list span { color: var(--muted); }
+
+        .cta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            align-items: start;
+        }
+        form {
+            display: grid;
+            gap: 12px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 22px;
+        }
+        label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            background: #121922;
+            color: var(--text);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        input::placeholder, textarea::placeholder { color: #7d8794; }
+        textarea { min-height: 96px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-note { font-size: 13px; color: var(--muted); margin: 0; }
+        .form-success {
+            display: none;
+            background: rgba(4, 120, 87, 0.15);
+            color: #b7f0d8;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--line);
+            padding: 28px 0 40px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+        @media (max-width: 900px) {
+            .nav-toggle { display: inline-flex; }
+            .nav {
+                display: none;
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: 72px;
+                background: #121820;
+                border-bottom: 1px solid var(--line);
+                padding: 16px 20px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .nav.open { display: flex; }
+            .hero-grid, .hero-note, .mosaic, .split, .cta, .roles, .metrics, .form-row, .pipeline {
+                grid-template-columns: 1fr;
+            }
+            .hero { padding-top: 40px; }
+            .po-head { flex-direction: column; align-items: flex-start; }
+            .paper, .dark-section { padding: 64px 0; }
+            .mini-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="#top">
+                <span class="brand-mark" aria-hidden="true">Ш</span>
+                Шабат
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Меню</button>
+            <nav class="nav" id="site-nav">
+                <a href="#path">Как проходит заявка</a>
+                <a href="#system">Что внутри</a>
+                <a href="#roles">Роли</a>
+                <a href="#warehouse">Склад</a>
+                <a href="#request" class="btn btn-primary">Запросить показ</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="wrap hero-grid">
+                <div>
+                    <p class="kicker">Закупки строительной компании</p>
+                    <h1>От заявки прораба до материала на складе</h1>
+                    <p class="lead">Шабат держит заказ на закупку на проекте: проверка ПТО, счета поставщиков, согласование, оплата, план доставки и приёмка. Дальше позиция уходит прорабу, списывается или возвращается на склад.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#path">Как это устроено</a>
+                        <a class="btn btn-ghost" href="#request">Показать на своих проектах</a>
+                    </div>
+                </div>
+
+                <div class="sheet" aria-hidden="true">
+                    <div class="sheet-bar">
+                        <span class="dots"><span></span><span></span><span></span></span>
+                        <span>заявка · проект · счета</span>
+                    </div>
+                    <div class="sheet-body">
+                        <div class="po-head">
+                            <div>
+                                <h3>Заявка № 184</h3>
+                                <div class="po-meta">ЖК «Набережная», корпус 2 · срок 7 дней</div>
+                            </div>
+                            <span class="status">Счета на согласовании</span>
+                        </div>
+                        <div class="pipeline">
+                            <div><strong>ПТО</strong>подтверждено</div>
+                            <div><strong>Закупщик</strong>назначен</div>
+                            <div class="now"><strong>Счета</strong>2 предложения</div>
+                            <div><strong>Оплата</strong>ждёт</div>
+                        </div>
+                        <div class="lines-scroll">
+                        <table class="lines">
+                            <thead>
+                                <tr><th>Позиция</th><th>Поставщик А</th><th>Поставщик Б</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Кабель ВВГнг 3×2,5</td><td>86 ₽</td><td class="best">79 ₽</td></tr>
+                                <tr><td>Труба ПНД 32</td><td class="best">41 ₽</td><td>46 ₽</td></tr>
+                                <tr><td>Доставка</td><td>включена</td><td>отсрочка 10 дн.</td></tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="wrap hero-note">
+                <div><strong>Срок на дашборде</strong>Новые, в работе, на согласовании и в оплате — с разбивкой по дням ожидания.</div>
+                <div><strong>Счёт из PDF</strong>Позиции разбираются из файла и встают в сравнение предложений.</div>
+                <div><strong>Приёмка по факту</strong>Годен, брак, неполная или ошибочная поставка — с комментарием.</div>
+            </div>
+        </section>
+
+        <div class="wrap">
+            <div class="metrics">
+                <article class="metric"><span>Новые заявки</span><b>дольше суток — отдельно</b></article>
+                <article class="metric"><span>В работе</span><b>без счетов и без согласования</b></article>
+                <article class="metric"><span>Счета в оплате</span><b>больше двух дней подсвечены</b></article>
+            </div>
+        </div>
+
+        <section class="paper" id="path">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">Путь заявки</p>
+                    <h2>Один документ, шесть участков ответственности</h2>
+                    <p>Заявка не переписывается в чатах. У неё есть статус, автор, проект, срок и обсуждение тех, кто по ней работает.</p>
+                </div>
+                <div class="steps">
+                    <article class="step">
+                        <div class="step-no">01</div>
+                        <div>
+                            <h3>Прораб собирает заявку</h3>
+                            <p>Позиции берутся из номенклатуры или пишутся вручную. У каждой — количество. Заявку можно править, пока она в черновике, и опубликовать со сроком.</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-no">02</div>
+                        <div>
+                            <h3>ПТО подтверждает состав</h3>
+                            <p>Инженер смотрит заявку и либо подтверждает её для администратора, либо возвращает прорабу в черновик с сообщением.</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-no">03</div>
+                        <div>
+                            <h3>Закупщик прикладывает счета</h3>
+                            <p>После одобрения на заявку назначается закупщик. Он загружает PDF-счёт: система разбирает позиции, их можно привязать к строкам заявки. В счёте видны предоплата, отсрочка и входит ли доставка в цену.</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-no">04</div>
+                        <div>
+                            <h3>Предложения стоят рядом</h3>
+                            <p>Счета разных поставщиков собираются в сравнительную таблицу. Видно цену по позиции и лучшее предложение. Подтверждённые счета уходят на согласование — после этого их уже нельзя тихо заменить.</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-no">05</div>
+                        <div>
+                            <h3>Бухгалтер закрывает оплату</h3>
+                            <p>Одобренный счёт отмечается оплаченным, к нему крепится платёжное поручение. Доставку можно планировать только после оплаты.</p>
+                        </div>
+                    </article>
+                    <article class="step">
+                        <div class="step-no">06</div>
+                        <div>
+                            <h3>Приёмщик встречает машину</h3>
+                            <p>В плане доставки — адреса, приёмщик и количества. На приёмке поставка бывает годной, с браком, неполной или ошибочной. Принятое передаётся прорабу, списывается или возвращается на склад.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="dark-section" id="system">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">Система</p>
+                    <h2>Контур закупки, а не набор таблиц</h2>
+                    <p>Компания работает в своём пространстве: проекты, люди, склады, поставщики и журнал действий.</p>
+                </div>
+                <div class="mosaic">
+                    <article class="card span">
+                        <span class="tag">Проекты</span>
+                        <h3>Заявка всегда принадлежит объекту</h3>
+                        <p>У проекта есть описание, бюджет и команда: администраторы, прорабы, закупщики, бухгалтеры, приёмщики и ПТО. Проекты можно вкладывать на один уровень. Человек видит только те объекты, на которые его поставили.</p>
+                        <div class="mini-grid">
+                            <div>
+                                <h3>Обсуждение</h3>
+                                <p>На заявке пишут назначенный закупщик, прораб-автор, бухгалтеры, инженеры и администратор компании.</p>
+                            </div>
+                            <div>
+                                <h3>Срок</h3>
+                                <p>Дедлайн задаётся при подтверждении: от одного дня до месяца. На дашборде видно, сколько заявка уже ждёт.</p>
+                            </div>
+                        </div>
+                    </article>
+                    <div class="card-list">
+                        <article class="card">
+                            <span class="tag">Счета</span>
+                            <h3>PDF не остаётся вложением</h3>
+                            <p>Файл разбирается на позиции. Пока строка не привязана к заявке, счёт нельзя подтвердить.</p>
+                        </article>
+                        <article class="card">
+                            <span class="tag">Справочники</span>
+                            <h3>Компании и поставщики</h3>
+                            <p>ИНН, КПП, банк, расчётный счёт, адрес и телефон лежат в карточках, а не в подписи письма.</p>
+                        </article>
+                        <article class="card">
+                            <span class="tag">Контроль</span>
+                            <h3>Кто что изменил</h3>
+                            <p>Журнал фиксирует действия. Права завязаны на роль: прораб, закупщик, бухгалтер, приёмщик, ПТО, администратор.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="paper" id="roles">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="kicker">Роли</p>
+                    <h2>У каждого свой стол, заявка общая</h2>
+                    <p>У каждой роли свой участок. Цвет в интерфейсе помогает не перепутать, кто сейчас ведёт заявку.</p>
+                </div>
+                <div class="roles">
+                    <article class="role admin">
+                        <h3>Администратор</h3>
+                        <p>Компания, пользователи, проекты, склады и одобрение заявок со счетами.</p>
+                    </article>
+                    <article class="role foreman">
+                        <h3>Прораб</h3>
+                        <p>Создаёт заявку по своему объекту, забирает материал и видит склад проекта.</p>
+                    </article>
+                    <article class="role buyer">
+                        <h3>Закупщик</h3>
+                        <p>Ведёт назначенные заявки, загружает счета и сравнивает поставщиков.</p>
+                    </article>
+                    <article class="role engineer">
+                        <h3>ПТО</h3>
+                        <p>Проверяет состав заявки до того, как она уйдёт в закупку.</p>
+                    </article>
+                    <article class="role accountant">
+                        <h3>Бухгалтер</h3>
+                        <p>Отмечает оплату и прикладывает платёжное поручение.</p>
+                    </article>
+                    <article class="role receiver">
+                        <h3>Приёмщик</h3>
+                        <p>Фиксирует факт поставки по плану: количество, статус и комментарий.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="dark-section" id="warehouse">
+            <div class="wrap split">
+                <div>
+                    <p class="kicker">Склад</p>
+                    <h2>Материал не заканчивается на воротах</h2>
+                    <p class="lead">После приёмки позиция живёт дальше. Её передают прорабу, принимают в работу, списывают или возвращают. Возврат склад принимает отдельно.</p>
+                    <p class="lead">На складе два контура: материалы и инструменты. У инструмента есть серийный номер, QR-код и отметка аренды. У материала — единица измерения и состояние: использован, не использован, к использованию.</p>
+                </div>
+                <div class="wh-list">
+                    <div>Кабель ВВГнг 3×2,5 <span>к использованию · 240 м</span></div>
+                    <div>Перфоратор SDS-Max <span>QR · серийный номер</span></div>
+                    <div>Леса рамные <span>в аренде</span></div>
+                    <div>Утеплитель 50 мм <span>возврат на склад</span></div>
+                    <div>Неиспользуемые остатки <span>поиск по названию</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dark-section" id="request" style="padding-top: 0;">
+            <div class="wrap cta">
+                <div>
+                    <p class="kicker">Демонстрация</p>
+                    <h2>Покажем путь заявки на вашем составе ролей</h2>
+                    <p class="lead">Напишите, какая у вас стройка: один объект или несколько компаний. Форма откроет письмо на hello@yng24.ru — его ещё нужно отправить из почты.</p>
+                </div>
+                <form id="demo-form">
+                    <div class="form-row">
+                        <label>Имя
+                            <input name="name" required autocomplete="name" placeholder="Как к вам обращаться">
+                        </label>
+                        <label>Компания
+                            <input name="company" required placeholder="Название компании">
+                        </label>
+                    </div>
+                    <div class="form-row">
+                        <label>Роль
+                            <select name="role">
+                                <option>Администратор</option>
+                                <option>Прораб</option>
+                                <option>Закупщик</option>
+                                <option>ПТО</option>
+                                <option>Бухгалтер</option>
+                                <option>Приёмщик</option>
+                            </select>
+                        </label>
+                        <label>Телефон или почта
+                            <input name="contact" required placeholder="+7 900 000-00-00">
+                        </label>
+                    </div>
+                    <label>Что болит в закупке
+                        <textarea name="about" placeholder="Счета в почте, нет сравнения поставщиков, склад ведём в таблице"></textarea>
+                    </label>
+                    <button class="btn btn-primary" type="submit">Открыть письмо</button>
+                    <p class="form-success" id="form-success">Письмо собрано. Если почтовая программа не открылась, напишите на hello@yng24.ru.</p>
+                    <p class="form-note">Данные уйдут только с письмом, которое вы отправите сами.</p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>Шабат · заявки, счета, доставка и склад</span>
+            <span>yng24.ru</span>
+        </div>
+    </footer>
+
+    <script>
+        const toggle = document.querySelector('.nav-toggle');
+        const nav = document.querySelector('#site-nav');
+        toggle.addEventListener('click', () => {
+            const open = nav.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        nav.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        const CONTACT = 'hello@yng24.ru';
+        document.querySelector('#demo-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const body = [
+                'Имя: ' + data.get('name'),
+                'Компания: ' + data.get('company'),
+                'Роль: ' + data.get('role'),
+                'Контакт: ' + data.get('contact'),
+                '',
+                data.get('about') || ''
+            ].join('\n');
+            document.querySelector('#form-success').style.display = 'block';
+            window.location.href = 'mailto:' + CONTACT
+                + '?subject=' + encodeURIComponent('Демонстрация Шабата — ' + data.get('company'))
+                + '&body=' + encodeURIComponent(body);
+        });
+    </script>
+</body>
+</html>
